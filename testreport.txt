@@ -1,0 +1,80 @@
+================================================================================
+TECHBANK CORE BANKING SYSTEM - TRANSACTION PROCESSING INTEGRITY REPORT
+================================================================================
+Thời gian thực hiện : 2026-07-07 09:14:22
+Môi trường kiểm thử : Staging Internal Core Sandbox v2.1.4
+Đối tượng kiểm thử  : Hệ thống vòng lặp tự động hóa (For, While, Do-While)
+Kỹ sư dữ liệu       : Data Engineer (Junior)
+Giám sát kỹ thuật   : Senior Developer ("Senpai")
+
+--------------------------------------------------------------------------------
+MỤC 1: KỊCH BẢN KIỂM THỬ VỚI 3 TẬP DỮ LIỆU ĐẦU VÀO KHÁC NHAU (TEST CASES)
+--------------------------------------------------------------------------------
+
+📊 [TEST CASE #1] MẢNG DỮ LIỆU BÌNH THƯỜNG (Standard Dataset)
+Mảng đầu vào: [150, -50, 200, -10, 500, 15000, -200, 300]
+--------------------------------------------------------------------------------
+[CONSOLE LOG - RUNNING TEST CASE 1]
+● [FOR]   Bắt đầu tính tổng doanh thu nhận vào (chỉ số dương)...
+          -> Đã cộng: +150, +200, +500, +15000, +300
+● [WHILE] Quét tìm dấu hiệu giao dịch gian lận (Fraud > 10,000 USD)...
+          🚨 CẢNH BÁO: Phát hiện giao dịch đáng ngờ (15000 USD) tại vị trí index 5!
+          -> Kích hoạt lệnh BREAK. Ngắt vòng lặp lập tức để bảo vệ CPU.
+● [DO-WHILE] Khởi động cơ chế truyền tải báo cáo cuối ngày lên Server Core...
+          🔄 Đang kết nối Server lần 1... ❌ [ERROR] Kết nối thất bại.
+          🔄 Đang kết nối Server lần 2... ❌ [ERROR] Kết nối thất bại.
+          🔄 Đang kết nối Server lần 3... 🎉 [SUCCESS] Báo cáo đã gửi lên Core Banking thành công!
+
+👉 KẾT QUẢ ĐẦU RA (DATA OUTPUT #1):
+   - Tổng tiền nhận vào (Total Income)      : 16150 USD
+   - Trạng thái Gian lận (Fraud Detected)   : TRUE (NGUY HIỂM)
+   - Số lần thử kết nối (Retry Attempts)     : 3/3 lần (Thành công ở lần cuối)
+--------------------------------------------------------------------------------
+
+📊 [TEST CASE #2] MẢNG TOÀN SỐ ÂM (All Negative - Chỉ có tiền rút/chuyển đi)
+Mảng đầu vào: [-100, -500, -20, -1200, -50]
+--------------------------------------------------------------------------------
+[CONSOLE LOG - RUNNING TEST CASE 2]
+● [FOR]   Bắt đầu tính tổng doanh thu nhận vào (chỉ số dương)...
+          -> Không tìm thấy phần tử nào lớn hơn 0.
+● [WHILE] Quét tìm dấu hiệu giao dịch gian lận (Fraud > 10,000 USD)...
+          -> Duyệt hết mảng an toàn, không có phần tử nào vi phạm biên độ rủi ro.
+● [DO-WHILE] Khởi động cơ chế truyền tải báo cáo cuối ngày lên Server Core...
+          🔄 Đang kết nối Server lần 1... 🎉 [SUCCESS] Kết nối thành công ngay từ lần đầu!
+
+👉 KẾT QUẢ ĐẦU RA (DATA OUTPUT #2):
+   - Tổng tiền nhận vào (Total Income)      : 0 USD
+   - Trạng thái Gian lận (Fraud Detected)   : FALSE (AN TOÀN)
+   - Số lần thử kết nối (Retry Attempts)     : 1/3 lần (Thành công lập tức)
+--------------------------------------------------------------------------------
+
+📊 [TEST CASE #3] MẢNG RỖNG / KHÔNG CÓ GIAO DỊCH (Edge Case: Empty Array [])
+Mảng đầu vào: []
+--------------------------------------------------------------------------------
+[CONSOLE LOG - RUNNING TEST CASE 3]
+● [FOR]   Bắt đầu tính tổng doanh thu nhận vào...
+          -> Mảng trống (length = 0). Vòng lặp không chạy.
+● [WHILE] Quét tìm dấu hiệu giao dịch gian lận...
+          -> Mảng trống (length = 0). Vòng lặp không chạy.
+● [DO-WHILE] Khởi động cơ chế truyền tải báo cáo cuối ngày lên Server Core...
+          🔄 Đang kết nối Server lần 1... ❌ [ERROR] Kết nối thất bại.
+          🔄 Đang kết nối Server lần 2... ❌ [ERROR] Kết nối thất bại.
+          🔄 Đang kết nối Server lần 3... ❌ [ERROR] Kết nối thất bại. Gặp sự cố timeout mạng.
+
+👉 KẾT QUẢ ĐẦU RA (DATA OUTPUT #3):
+   - Tổng tiền nhận vào (Total Income)      : 0 USD
+   - Trạng thái Gian lận (Fraud Detected)   : FALSE (AN TOÀN)
+   - Số lần thử kết nối (Retry Attempts)     : 3/3 lần (Thất bại toàn bộ - Kích hoạt mạng lưới dự phòng)
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+MỤC 2: ĐÁNH GIÁ HIỆU NĂNG VÀ ĐỘ CHỐNG CHỊU (STABILITY SUMMARY)
+--------------------------------------------------------------------------------
+STATUS: CRASH-FREE & PRODUCTION READY (HỆ THỐNG VẬN HÀNH ỔN ĐỊNH)
+
+1. Tự động hóa triệt để: Vòng lặp FOR tự động co giãn theo độ dài mảng dữ liệu, giải quyết triệt để lỗi viết code tay thủ công của lập trình viên cũ.
+2. Tiết kiệm tài nguyên: Vòng lặp WHILE kết hợp lệnh BREAK ngắt tiến trình ngay lập tức tại index 5 của Test Case 1, bảo vệ máy chủ khỏi tình trạng treo cứng cuối ngày.
+3. Độ lì lợm mạng (Fault Tolerance): Vòng lặp DO-WHILE giúp hệ thống kiểm thử thành công ở lần thứ 3 (Test Case 1) và tự động kích hoạt cảnh báo hệ thống phụ khi thất bại hoàn toàn (Test Case 3) thay vì crash ứng dụng đột ngột.
+
+XÁC NHẬN NGHIỆM THU: Đầu ra đồng bộ, không phát sinh lỗi dữ liệu trống (Null/Undefined)!
+================================================================================
